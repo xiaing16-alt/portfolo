@@ -702,6 +702,9 @@ export default function ProjectsSection() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const [isActiveCardHovered, setIsActiveCardHovered] = useState(false)
+  const [vw, setVw] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth || 1600 : 1600
+  )
   const [vh, setVh] = useState(() =>
     typeof window !== 'undefined' ? window.innerHeight || 900 : 900
   )
@@ -734,9 +737,9 @@ export default function ProjectsSection() {
     moved: false,
   })
 
-  // 每项作品舒适浏览步幅 + 首尾作品对称驻留缓冲（确保 P.01 与 P.13 不会刚进入或刚抵达就被切走）
-  const stepPx = 350
-  const edgePadPx = 210
+  // 每项作品舒适浏览步幅（移动端步幅更轻巧跟手） + 首尾作品对称驻留缓冲
+  const stepPx = vw <= 768 ? 260 : vw <= 1024 ? 305 : 350
+  const edgePadPx = vw <= 768 ? 150 : 210
   const coreTravelPx = Math.max(0, (items.length - 1) * stepPx)
   const travelPx = coreTravelPx > 0 ? coreTravelPx + edgePadPx * 2 : 0
   const wrapperHeight = vh + travelPx
@@ -858,6 +861,7 @@ export default function ProjectsSection() {
 
     const onScroll = () => updateTargetFromScroll(false)
     const onResize = () => {
+      setVw(window.innerWidth || 1600)
       setVh(window.innerHeight || 900)
       updateTargetFromScroll(true)
     }
@@ -1164,8 +1168,9 @@ export default function ProjectsSection() {
     const dx = e.clientX - d.startX
     if (Math.abs(dx) > 6) d.moved = true
     if (travelPx > 0) {
+      const dragGain = (window.innerWidth || 1600) <= 1024 ? 2.1 : 0.95
       window.scrollTo({
-        top: d.startScrollY - dx * 0.9,
+        top: d.startScrollY - dx * dragGain,
         behavior: 'instant',
       })
     }

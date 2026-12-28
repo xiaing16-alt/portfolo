@@ -293,6 +293,14 @@ ul {
   overflow: visible;
 }
 
+.pf-wordmark-svg .pf-diacritic {
+  opacity: var(--diacritic-op, 1);
+}
+
+.pf-lines-mobile {
+  display: none;
+}
+
 /* 满宽横向构成主义正负形小字实验场（左至右完整对齐 PÖRTFŐLIÕ 版心，支持默认有机呼吸漂移 --ax/--ay 与鼠标响应 --mx/--my） */
 .pf-construct-field {
   --mx: 0px;
@@ -5538,6 +5546,37 @@ ul {
   }
 }
 
+@media (max-width: 1100px) {
+  /* 平板端（iPad 横竖屏）：去除固定高度造成的上下深色空边，让缩略图按作品真实比例撑满 88vw / 60svh 大画幅 */
+  .showcase-aligned-shell {
+    max-width: 100%;
+    padding-inline: 5vw;
+  }
+
+  .showcase-rail-track {
+    gap: 24px;
+  }
+
+  .showcase-slide-card {
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .showcase-img-frame {
+    height: auto;
+    width: auto;
+  }
+
+  .showcase-native-img {
+    width: auto;
+    height: auto;
+    max-width: 88vw;
+    max-height: 60svh;
+  }
+}
+
 @media (max-width: 1024px) {
   .dossier-split-layout,
   .career-sticky-grid,
@@ -5570,9 +5609,6 @@ ul {
     flex-direction: column;
     align-items: flex-start;
   }
-  .showcase-slide-card {
-    height: clamp(240px, 44vh, 420px);
-  }
   /* 平板与窄屏下将详情页项目简介置顶于作品流上方，避免读完长图才看到项目职责 */
   .ec-body-grid {
     display: flex;
@@ -5596,28 +5632,213 @@ ul {
     display: none;
   }
 
-  /* 手机竖屏项目区顶栏、卡片与底栏紧凑排布 */
+  /* ========================================================================
+     1. 手机竖屏构成主义首页海报重塑：告别呆板 2x2 均分空洞网格，打造竖幅 Z 字错落展览海报
+     （同步校准 pf-static-measure-shell 与 pf-poster-shell 边距，确保 Ő 穿孔圆心 100% 精准对位）
+     ======================================================================== */
+  .pf-static-measure-shell {
+    padding-top: clamp(38px, 6.2svh, 56px);
+    padding-inline: 18px;
+  }
+
+  .pf-poster-shell {
+    height: 100svh;
+    padding-top: clamp(38px, 6.2svh, 56px);
+    padding-bottom: clamp(28px, 4.5svh, 44px);
+    padding-inline: 18px;
+  }
+
+  .pf-lines-desktop {
+    display: none;
+  }
+
+  .pf-lines-mobile {
+    display: block;
+    opacity: 0.78;
+  }
+
+  .pf-construct-field {
+    --ax: 0px;
+    --ay: 0px;
+    display: block;
+    position: relative;
+    flex: 1;
+    margin-top: 16px;
+  }
+
+  /* 5 枚实心色彩几何锚点在竖幅画布非对称呼应落位 */
+  .pf-anchor-rect {
+    opacity: 0.92;
+  }
+
+  .pf-anc-1 {
+    left: auto;
+    right: 6%;
+    top: 7.5%;
+    width: 13px;
+    height: 34px;
+  }
+
+  .pf-anc-2 {
+    left: 11%;
+    top: 33%;
+    width: 18px;
+    height: 18px;
+  }
+
+  .pf-anc-3 {
+    left: auto;
+    right: 11%;
+    top: 56%;
+    width: 12px;
+    height: 30px;
+  }
+
+  .pf-anc-4 {
+    left: 12%;
+    top: 81%;
+    width: 18px;
+    height: 18px;
+  }
+
+  .pf-anc-5 {
+    left: 47%;
+    right: auto;
+    top: 44%;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* 4 组双语正负形节点沿竖幅左-右-左-右 Z 字节奏错落排布，字号饱满清晰 */
+  .pf-construct-node {
+    position: absolute;
+    transform: none;
+    padding: 4px 8px;
+  }
+
+  .pf-node-one {
+    left: 2%;
+    right: auto;
+    top: 4.5%;
+  }
+
+  .pf-node-two {
+    left: auto;
+    right: 2%;
+    top: 27.5%;
+  }
+
+  .pf-node-three {
+    left: 3%;
+    right: auto;
+    top: 52.5%;
+  }
+
+  .pf-node-four {
+    left: auto;
+    right: 3%;
+    top: 77%;
+  }
+
+  .pf-cn-line {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+  }
+
+  .pf-en-line {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    line-height: 1.24;
+  }
+
+  /* ========================================================================
+     2. 手机竖屏精选项目大画幅适配：扩展至 93vw 满幅宽银幕比例，消除微缩邮票感
+     ======================================================================== */
+  .showcase-sticky-stage {
+    height: 100svh;
+    padding-block: 14px;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .showcase-aligned-shell {
+    max-width: 100%;
+    padding-inline: 3.5vw;
+  }
+
   .showcase-heading-overlap {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+
+  .showcase-chapter-jumps {
+    margin-bottom: 0;
+  }
+
+  .sc-chapter-chip {
+    padding: 5px 10px 6px;
+    font-size: 11.5px;
   }
 
   .sgh-main-strip {
-    font-size: 24px;
+    font-size: 25px;
     padding: 6px 16px 8px;
   }
 
+  .showcase-rail-viewport {
+    padding-block: 6px;
+  }
+
+  .showcase-rail-track {
+    gap: 14px;
+  }
+
+  .showcase-slide-card {
+    height: auto;
+  }
+
+  .showcase-img-frame {
+    height: auto;
+    width: auto;
+  }
+
+  .showcase-native-img {
+    width: auto;
+    height: auto;
+    max-width: 93vw;
+    max-height: 55svh;
+  }
+
   .showcase-minimal-footer {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
+    margin-top: 4px;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .showcase-active-title {
-    font-size: 16px;
-    padding: 5px 12px 6px;
+    font-size: 16.5px;
+    padding: 6px 12px 7px;
+  }
+
+  .showcase-graphic-arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* 明暗交界视差色带在手机窄屏适度缩比，过渡更柔和自然 */
+  .theme-wipe-divider {
+    height: clamp(240px, 32vh, 320px);
+  }
+
+  .wipe-parallax-bridge {
+    transform: rotate(-2.2deg) scale(0.76);
   }
 
   /* 手机端详情页巨字刊头、粘性条与全屏放大镜顶栏适配 */
@@ -5656,35 +5877,6 @@ ul {
     transform: scale(0.86);
     transform-origin: left center;
   }
-  /* 手机竖屏轻量排版保底：首屏 4 组正负形节点自动转为清晰双列网格，避免横向挤压重叠 */
-  .pf-construct-lines-svg,
-  .pf-anchor-rect {
-    opacity: 0.38;
-  }
-
-  .pf-construct-field {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: space-around;
-    gap: 18px 12px;
-    padding-block: 12px;
-  }
-
-  .pf-construct-node {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-    transform: none;
-    justify-self: center;
-  }
-
-  .pf-cn-line {
-    font-size: 14px;
-  }
-
-  .pf-en-line {
-    font-size: 11px;
-  }
 
   /* Hero 右侧星图在窄屏下扩展至全宽居中，防止右侧色带裁切 */
   .hero-hud-constellation {
@@ -5717,14 +5909,6 @@ ul {
     transform: none;
     margin-left: 0;
   }
-
-  .showcase-heading-overlap {
-    margin-bottom: 6px;
-  }
-
-  .showcase-chapter-jumps {
-    margin-bottom: 0;
-  }
 }
 
 @media (max-width: 720px) {
@@ -5756,8 +5940,5 @@ ul {
   }
   .hero-line-lower {
     padding-left: 0;
-  }
-  .showcase-slide-card {
-    height: clamp(200px, 36vh, 300px);
   }
 }

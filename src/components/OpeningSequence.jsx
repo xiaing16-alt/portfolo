@@ -260,11 +260,12 @@ export default function OpeningSequence({ reducedMotion = false }) {
           delay: 1.2,
         })
 
-        // 默认常态动效 2：正负形色块视窗以 8.5s 超慢周期微幅游走，平滑不跳闪
+        // 默认常态动效 2：正负形色块视窗超慢周期微幅游走（移动端幅度收窄保证小字切割精准对齐）
         if (constructFieldRef.current) {
+          const isNarrow = (window.innerWidth || 1600) <= 768
           gsap.to(constructFieldRef.current, {
-            '--ax': '6px',
-            '--ay': '-4px',
+            '--ax': isNarrow ? '2.5px' : '6px',
+            '--ay': isNarrow ? '-2px' : '-4px',
             duration: 8.5,
             repeat: -1,
             yoyo: true,
@@ -619,14 +620,30 @@ export default function OpeningSequence({ reducedMotion = false }) {
       const panX = (vw * 0.5 - ox) * panEase
       const panY = (vh * 0.48 - oy) * panEase
       const s1 = 1 + Math.pow(portalT, 2.0) * 14.8
-      const op1 = 1 - smoothstep(0.56, 0.94, portalT)
+      const op1 = 1 - smoothstep(0.44, 0.88, portalT)
 
       const portalCx = ox + panX
       const portalCy = oy + panY
       const ringRScreen = oRingR * s1
 
+      // 关键过渡修复：一旦开始向「Ő」穿孔放大，立即将下方正负形色块与几何色砖先行柔和模糊消隐 (0 -> 0.17)，
+      // 彻底杜绝下方绿色/彩色色块随放大倍率膨胀覆盖半屏造成的生硬切割感
+      if (constructFieldRef.current) {
+        const fieldOut = 1 - smoothstep(0.0, 0.17, portalT)
+        const fieldShiftY = smoothstep(0.0, 0.2, portalT) * 20
+        const fieldBlur = smoothstep(0.02, 0.17, portalT) * 6
+        constructFieldRef.current.style.opacity = fieldOut.toFixed(3)
+        constructFieldRef.current.style.transform = `translate3d(0, ${fieldShiftY.toFixed(1)}px, 0)`
+        constructFieldRef.current.style.filter =
+          fieldBlur > 0.12 ? `blur(${fieldBlur.toFixed(1)}px)` : 'none'
+        constructFieldRef.current.style.visibility =
+          fieldOut > 0.004 ? 'visible' : 'hidden'
+      }
+
       if (act1StageRef.current) {
-        const blur1 = smoothstep(0.6, 0.96, portalT) * 7
+        const blur1 = smoothstep(0.5, 0.92, portalT) * 7
+        const diacriticOp = 1 - smoothstep(0.2, 0.48, portalT)
+        act1StageRef.current.style.setProperty('--diacritic-op', diacriticOp.toFixed(3))
         act1StageRef.current.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`
         act1StageRef.current.style.transform = `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${s1.toFixed(4)})`
         act1StageRef.current.style.opacity = op1.toFixed(3)
@@ -640,7 +657,7 @@ export default function OpeningSequence({ reducedMotion = false }) {
         videoWrapRef.current.style.opacity = vidOp.toFixed(3)
       }
 
-      // 2. 共享 2.5D 马赛克人像连续柔和过渡曲线
+      // 2. 共享 2.5D 马赛克人像连续柔和过渡曲线（窄屏竖屏按视口高度保底铺满，防止人像底边半截悬空）
       const baseW = vh * 0.84
       const baseH = baseW / 0.77
 
@@ -650,11 +667,13 @@ export default function OpeningSequence({ reducedMotion = false }) {
       const embedLeft = portalCx - embedU * baseW * embedScale
       const embedTop = portalCy - embedV * baseH * embedScale
 
-      const heroRenderW = isCompact ? vw * 1.36 : vw * 1.15
+      const heroRenderH = isCompact
+        ? Math.max(vh * 1.16, (vw * 1.34) / 0.77)
+        : (vw * 1.15) / 0.77
+      const heroRenderW = heroRenderH * 0.77
       const heroScale = heroRenderW / Math.max(1, baseW)
-      const heroRenderH = baseH * heroScale
-      const heroLeft = isCompact ? -0.18 * vw : -0.048 * vw
-      const heroTop = -0.225 * heroRenderH
+      const heroLeft = isCompact ? (vw - heroRenderW) * 0.5 : -0.048 * vw
+      const heroTop = isCompact ? -0.09 * heroRenderH : -0.225 * heroRenderH
 
       const padX = Math.min(52, Math.max(24, vw * 0.03))
       const containerW = Math.min(1740, vw - padX * 2)
@@ -829,9 +848,14 @@ export default function OpeningSequence({ reducedMotion = false }) {
 
     const onScroll = () => syncFromScroll(false)
     const onResize = () => {
-      setViewport({
-        w: window.innerWidth || 1600,
-        h: window.innerHeight || 900,
+      const nw = window.innerWidth || 1600
+      const nh = window.innerHeight || 900
+      setViewport((prev) => {
+        // 忽略手机浏览器地址栏在滑动时自动收起/展开造成的细微高度抖动，防止穿孔缩放跳帧
+        if (nw <= 768 && Math.abs(nw - prev.w) <= 2 && Math.abs(nh - prev.h) < 135) {
+          return prev
+        }
+        return { w: nw, h: nh }
       })
       measurePortalGeometry()
       syncFromScroll(true)
@@ -1123,10 +1147,10 @@ export default function OpeningSequence({ reducedMotion = false }) {
               </svg>
             </div>
 
-            {/* 满宽横向构成主义正负形小字实验场：从左缘 P 到右缘 Õ 完整撑满 1700px 横向版心，并融入后文标志色彩呼应 */}
+            {/* 满宽横向构成主义正负形小字实验场：PC 端撑满 1700px 横向版心；手机端自动切换为竖幅 Z 字错落构成海报 */}
             <div ref={constructFieldRef} className="pf-construct-field">
               <svg
-                className="pf-construct-lines-svg"
+                className="pf-construct-lines-svg pf-lines-desktop"
                 viewBox="0 0 1660 480"
                 preserveAspectRatio="none"
                 aria-hidden="true"
@@ -1143,6 +1167,23 @@ export default function OpeningSequence({ reducedMotion = false }) {
                 <line className="pf-construct-line is-accent-lavender" x1="1228" y1="116" x2="1546" y2="86" />
                 <line className="pf-construct-line" x1="1574" y1="118" x2="1486" y2="258" />
                 <line className="pf-construct-line" x1="1022" y1="386" x2="1308" y2="338" />
+              </svg>
+
+              {/* 手机竖屏专属建筑斜线网络：精准牵引竖向 Z 字错落四节点与五枚色彩锚点，告别中间大块空洞 */}
+              <svg
+                className="pf-construct-lines-svg pf-lines-mobile"
+                viewBox="0 0 360 540"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <line className="pf-construct-line is-accent-green" x1="196" y1="54" x2="312" y2="54" />
+                <line className="pf-construct-line" x1="316" y1="84" x2="236" y2="148" />
+                <line className="pf-construct-line" x1="56" y1="118" x2="56" y2="176" />
+                <line className="pf-construct-line is-accent-lavender" x1="74" y1="196" x2="164" y2="242" />
+                <line className="pf-construct-line" x1="190" y1="256" x2="288" y2="306" />
+                <line className="pf-construct-line is-accent-cyan" x1="214" y1="342" x2="294" y2="324" />
+                <line className="pf-construct-line is-accent-pink" x1="118" y1="382" x2="64" y2="432" />
+                <line className="pf-construct-line" x1="78" y1="452" x2="176" y2="452" />
               </svg>
 
               {/* 5 枚横向分布的实心色彩呼应锚点块 */}
