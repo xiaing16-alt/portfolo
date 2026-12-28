@@ -1,4 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import OpeningSequence from './components/OpeningSequence'
 import KineticTextBand from './components/KineticTextBand'
 import ProjectsSection from './components/ProjectsSection'
@@ -16,14 +18,53 @@ function isStudioPathname() {
   return p === '/studio' || p.startsWith('/studio/')
 }
 
+gsap.registerPlugin(ScrollTrigger)
+
 export default function App() {
   const [inStudio, setInStudio] = useState(() => isStudioPathname())
+  const mainRef = useRef(null)
 
   useEffect(() => {
     const onPopState = () => setInStudio(isStudioPathname())
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
+
+  // 全局高度变动自动校准 ScrollTrigger：确保上方动态滑轨 (KineticTextBand / ProjectsSection) 高度收敛后，
+  // 下方个人优势与联系页的所有触发坐标 100% 精准对齐视口正中，绝不滞后到画面顶部
+  useEffect(() => {
+    if (inStudio) return undefined
+    let timer = 0
+    let lastHeight = 0
+
+    const scheduleRefresh = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        ScrollTrigger.refresh()
+      }, 90)
+    }
+
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined' && mainRef.current) {
+      ro = new ResizeObserver((entries) => {
+        const h = entries[0]?.contentRect?.height || 0
+        if (Math.abs(h - lastHeight) >= 3) {
+          lastHeight = h
+          scheduleRefresh()
+        }
+      })
+      ro.observe(mainRef.current)
+    }
+
+    window.addEventListener('load', scheduleRefresh)
+    scheduleRefresh()
+
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('load', scheduleRefresh)
+      ro?.disconnect()
+    }
+  }, [inStudio])
 
   const handleExitStudio = useCallback(() => {
     window.history.pushState({}, '', '/')
@@ -61,7 +102,7 @@ export default function App() {
     <div className="portfolio-app">
       <CustomCursor />
       <SideChapterRail />
-      <main>
+      <main ref={mainRef}>
         <OpeningSequence />
         <KineticTextBand />
         <ProjectsSection />

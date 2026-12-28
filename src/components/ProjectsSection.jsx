@@ -888,24 +888,30 @@ export default function ProjectsSection() {
     }
   }, [items.length, updateTargetFromScroll])
 
-  // 板块滚轮下滑进画过渡（标题色块、居中主画廊与底部信息栏分层次柔和渐入展开）+ 常态呼吸动效
+  // 板块滚轮下滑进画过渡：在抵达视口正中时即完全清晰到位，绝不拖延到画面顶部
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [wrapperHeight])
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (headingRef.current) {
         gsap.fromTo(
           headingRef.current,
-          { x: -48, y: 36, opacity: 0, filter: 'blur(6px)' },
+          { x: -36, y: 28, opacity: 0 },
           {
             x: 0,
             y: 0,
             opacity: 1,
-            filter: 'blur(0px)',
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionWrapperRef.current,
-              start: 'top 88%',
-              end: 'top 28%',
-              scrub: 0.4,
+              start: 'top 90%',
+              end: 'top 45%',
+              scrub: 0.32,
             },
           }
         )
@@ -914,18 +920,17 @@ export default function ProjectsSection() {
       if (railEntryRef.current) {
         gsap.fromTo(
           railEntryRef.current,
-          { y: 74, scale: 0.91, opacity: 0, filter: 'blur(8px)' },
+          { y: 52, scale: 0.94, opacity: 0 },
           {
             y: 0,
             scale: 1,
             opacity: 1,
-            filter: 'blur(0px)',
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionWrapperRef.current,
-              start: 'top 90%',
-              end: 'top 20%',
-              scrub: 0.42,
+              start: 'top 92%',
+              end: 'top 38%',
+              scrub: 0.34,
             },
           }
         )
@@ -934,17 +939,16 @@ export default function ProjectsSection() {
       if (footerRef.current) {
         gsap.fromTo(
           footerRef.current,
-          { y: 42, opacity: 0, filter: 'blur(5px)' },
+          { y: 32, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            filter: 'blur(0px)',
             ease: 'power3.out',
             scrollTrigger: {
               trigger: sectionWrapperRef.current,
-              start: 'top 76%',
-              end: 'top 14%',
-              scrub: 0.4,
+              start: 'top 80%',
+              end: 'top 32%',
+              scrub: 0.32,
             },
           }
         )

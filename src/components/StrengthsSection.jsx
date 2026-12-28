@@ -280,7 +280,7 @@ export default function StrengthsSection({ reducedMotion = false }) {
         }
       )
 
-      // 章节顶栏胶囊渐入进画（零 blur 滤镜残留，进入视口迅速清晰落位）
+      // 章节顶栏胶囊渐入进画：滑至画面中下部即完成落位
       gsap.fromTo(
         '.poster-sheet-topbar',
         { y: 24, opacity: 0 },
@@ -290,14 +290,14 @@ export default function StrengthsSection({ reducedMotion = false }) {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.poster-sheet-topbar',
-            start: 'top 94%',
-            end: 'top 76%',
-            scrub: 0.3,
+            start: 'top 92%',
+            end: 'center 58%',
+            scrub: 0.28,
           },
         }
       )
 
-      // 6 组非对称主次分明的图形字体海报分层次进画：王牌主项放大镇场，专项副项灵动穿插
+      // 6 组图形字体海报分层次进画：从视口底缘进入开始动效，抵达画面正中间 (center 56%) 时 100% 完成落位
       gsap.utils.toArray('.graphic-cap-poster-item').forEach((item, idx) => {
         const preset = CAP_EDITORIAL_PRESETS[idx] || CAP_EDITORIAL_PRESETS[0]
         const isRight = preset.align === 'right'
@@ -309,9 +309,9 @@ export default function StrengthsSection({ reducedMotion = false }) {
           gsap.fromTo(
             art,
             {
-              scale: targetArtScale * 0.78,
+              scale: targetArtScale * 0.76,
               rotation: reducedMotion ? 0 : isRight ? 8 : -8,
-              y: 34,
+              y: 36,
               opacity: 0,
             },
             {
@@ -322,9 +322,9 @@ export default function StrengthsSection({ reducedMotion = false }) {
               ease: 'back.out(1.45)',
               scrollTrigger: {
                 trigger: item,
-                start: 'top 94%',
-                end: 'top 74%',
-                scrub: 0.32,
+                start: 'top 92%',
+                end: 'center 56%',
+                scrub: 0.28,
               },
             }
           )
@@ -334,8 +334,8 @@ export default function StrengthsSection({ reducedMotion = false }) {
           gsap.fromTo(
             caption,
             {
-              x: reducedMotion ? 0 : isRight ? 44 : -44,
-              y: 24,
+              x: reducedMotion ? 0 : isRight ? 42 : -42,
+              y: 26,
               opacity: 0,
             },
             {
@@ -345,9 +345,9 @@ export default function StrengthsSection({ reducedMotion = false }) {
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: item,
-                start: 'top 93%',
-                end: 'top 74%',
-                scrub: 0.3,
+                start: 'top 94%',
+                end: 'center 58%',
+                scrub: 0.28,
               },
             }
           )

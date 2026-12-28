@@ -330,7 +330,7 @@ export default function OpeningSequence({ reducedMotion = false }) {
         )
       })
 
-      // 段落 01：DOOSAN 四层多色色带左右交错滑入进画（去除阅读区 blur 滤镜，确保进入视线即 100% 锐利清晰）
+      // 段落 01：DOOSAN 四层多色色带左右交错滑入进画，抵达画面中部即完全到位
       gsap.utils.toArray('.about-bio-stage .doosan-ribbon-stack > *').forEach((row, i) => {
         gsap.fromTo(
           row,
@@ -345,10 +345,10 @@ export default function OpeningSequence({ reducedMotion = false }) {
             opacity: 1,
             ease: 'power3.out',
             scrollTrigger: {
-              trigger: '.about-bio-stage',
-              start: `top ${94 - i * 2}%`,
-              end: `top ${76 - i * 2}%`,
-              scrub: 0.3,
+              trigger: row,
+              start: 'top 92%',
+              end: 'center 58%',
+              scrub: 0.28,
             },
           }
         )
@@ -364,14 +364,14 @@ export default function OpeningSequence({ reducedMotion = false }) {
           ease: 'power2.out',
           scrollTrigger: {
             trigger: '.about-scroll-lead',
-            start: 'top 94%',
-            end: 'top 78%',
-            scrub: 0.3,
+            start: 'top 92%',
+            end: 'center 60%',
+            scrub: 0.28,
           },
         }
       )
 
-      // 段落 02：四组实验图形数据海报错落弹入进画 + 数字滚动递增
+      // 段落 02：四组实验图形数据海报错落弹入进画（在画面正中完成落位）
       gsap.utils.toArray('.gmetric-poster').forEach((poster, idx) => {
         gsap.fromTo(
           poster,
@@ -389,9 +389,9 @@ export default function OpeningSequence({ reducedMotion = false }) {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: poster,
-              start: 'top 94%',
-              end: 'top 76%',
-              scrub: 0.3,
+              start: 'top 92%',
+              end: 'center 58%',
+              scrub: 0.28,
             },
           }
         )
@@ -439,8 +439,8 @@ export default function OpeningSequence({ reducedMotion = false }) {
               scrollTrigger: {
                 trigger: card,
                 start: 'top 92%',
-                end: 'top 68%',
-                scrub: 0.38,
+                end: 'center 56%',
+                scrub: 0.3,
               },
             }
           )
@@ -462,8 +462,8 @@ export default function OpeningSequence({ reducedMotion = false }) {
               scrollTrigger: {
                 trigger: card,
                 start: 'top 93%',
-                end: 'top 75%',
-                scrub: 0.3,
+                end: 'center 58%',
+                scrub: 0.28,
               },
             }
           )

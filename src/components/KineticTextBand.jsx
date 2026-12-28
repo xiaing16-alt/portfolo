@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 // 对应参考视频 0:06 "Add ... p" 空中散落飞入对齐的单字（前两字锚定可读，后四字错落悬空随滚轮归位）
 const SCATTER_NIGHT_CHARS = [
@@ -48,7 +51,16 @@ export default function KineticTextBand({ reducedMotion = false }) {
   const [vh, setVh] = useState(() =>
     typeof window !== 'undefined' ? window.innerHeight || 900 : 900
   )
-  const [travelPx, setTravelPx] = useState(2400)
+  const [travelPx, setTravelPx] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 768 ? 1580 : 1860
+  )
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+    return () => window.cancelAnimationFrame(raf)
+  }, [vh, travelPx])
 
   const motionRef = useRef({
     targetEntry: 0,
