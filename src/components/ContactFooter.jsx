@@ -12,95 +12,66 @@ export default function ContactFooter() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 滚轮下滑进入收尾联系页时的分层次进画动效
-      gsap.fromTo(
-        '.is-contact-top',
-        { y: 26, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: 'top 88%',
-            end: 'top 62%',
-            scrub: 0.35,
-          },
-        }
-      )
+      // 尾页位于文档最底部，禁止使用 scrub + blur（否则滚到底部无法滚过终点会导致卡片半透明虚化卡死）；
+      // 改为进入视口即自动完整播放至 100% 清晰度的干脆进画时间轴（零 blur 滤镜残留）
+      const entryTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: 'top 88%',
+          toggleActions: 'play none none none',
+        },
+      })
 
-      gsap.utils.toArray('.closing-strip-line').forEach((line, idx) => {
-        gsap.fromTo(
-          line,
-          { x: idx % 2 === 0 ? -52 : 52, y: 28, opacity: 0, filter: 'blur(6px)' },
+      entryTl
+        .fromTo(
+          '.is-contact-top',
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.44, ease: 'power3.out' },
+          0
+        )
+        .fromTo(
+          '.closing-strip-line',
+          { x: (i) => (i % 2 === 0 ? -36 : 36), y: 18, opacity: 0 },
           {
             x: 0,
             y: 0,
             opacity: 1,
-            filter: 'blur(0px)',
+            duration: 0.5,
+            stagger: 0.07,
             ease: 'power3.out',
-            scrollTrigger: {
-              trigger: '.closing-poster-headline-wrap',
-              start: `top ${88 - idx * 4}%`,
-              end: `top ${58 - idx * 3}%`,
-              scrub: 0.38,
-            },
-          }
-        )
-      })
-
-      gsap.fromTo(
-        '.closing-starburst-mark',
-        { scale: 0.25, rotation: -95, opacity: 0 },
-        {
-          scale: 1,
-          rotation: 0,
-          opacity: 1,
-          ease: 'back.out(1.7)',
-          scrollTrigger: {
-            trigger: '.closing-poster-headline-wrap',
-            start: 'top 86%',
-            end: 'top 56%',
-            scrub: 0.4,
           },
-        }
-      )
-
-      gsap.utils.toArray('.cg-module').forEach((mod, idx) => {
-        gsap.fromTo(
-          mod,
-          { y: 48, x: (idx - 1) * 20, opacity: 0, filter: 'blur(4px)' },
+          0.06
+        )
+        .fromTo(
+          '.closing-starburst-mark',
+          { scale: 0.35, rotation: -75, opacity: 0 },
+          {
+            scale: 1,
+            rotation: 0,
+            opacity: 1,
+            duration: 0.54,
+            ease: 'back.out(1.7)',
+          },
+          0.12
+        )
+        .fromTo(
+          '.cg-module',
+          { y: 28, opacity: 0 },
           {
             y: 0,
-            x: 0,
             opacity: 1,
-            filter: 'blur(0px)',
+            duration: 0.52,
+            stagger: 0.08,
             ease: 'power3.out',
-            scrollTrigger: {
-              trigger: '.closing-graphic-modules',
-              start: `top ${90 - idx * 3}%`,
-              end: `top ${62 - idx * 2}%`,
-              scrub: 0.38,
-            },
-          }
-        )
-      })
-
-      gsap.fromTo(
-        '.closing-bottom-bar',
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.closing-graphic-modules',
-            start: 'top 76%',
-            end: 'top 50%',
-            scrub: 0.35,
           },
-        }
-      )
+          0.18
+        )
+        .fromTo(
+          '.closing-bottom-bar',
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.42, ease: 'power2.out' },
+          0.28
+        )
 
       // 默认常态微动效：星芒太阳旋转、叠圆漂浮、翠绿阶梯律动
       gsap.to('.closing-starburst-mark polygon', {

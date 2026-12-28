@@ -330,27 +330,25 @@ export default function OpeningSequence({ reducedMotion = false }) {
         )
       })
 
-      // 段落 01：DOOSAN 四层多色色带左右交错滑入进画 + 导语与联系胶囊依次浮现
+      // 段落 01：DOOSAN 四层多色色带左右交错滑入进画（去除阅读区 blur 滤镜，确保进入视线即 100% 锐利清晰）
       gsap.utils.toArray('.about-bio-stage .doosan-ribbon-stack > *').forEach((row, i) => {
         gsap.fromTo(
           row,
           {
-            x: reducedMotion ? 0 : i % 2 === 0 ? -44 : 44,
-            y: reducedMotion ? 0 : 24,
+            x: reducedMotion ? 0 : i % 2 === 0 ? -40 : 40,
+            y: reducedMotion ? 0 : 20,
             opacity: 0,
-            filter: 'blur(5px)',
           },
           {
             x: 0,
             y: 0,
             opacity: 1,
-            filter: 'blur(0px)',
             ease: 'power3.out',
             scrollTrigger: {
               trigger: '.about-bio-stage',
-              start: `top ${92 - i * 3}%`,
-              end: `top ${68 - i * 2}%`,
-              scrub: 0.35,
+              start: `top ${94 - i * 2}%`,
+              end: `top ${76 - i * 2}%`,
+              scrub: 0.3,
             },
           }
         )
@@ -358,7 +356,7 @@ export default function OpeningSequence({ reducedMotion = false }) {
 
       gsap.fromTo(
         '.about-scroll-lead, .about-tonal-contacts',
-        { y: 30, opacity: 0 },
+        { y: 26, opacity: 0 },
         {
           y: 0,
           opacity: 1,
@@ -366,9 +364,9 @@ export default function OpeningSequence({ reducedMotion = false }) {
           ease: 'power2.out',
           scrollTrigger: {
             trigger: '.about-scroll-lead',
-            start: 'top 92%',
-            end: 'top 70%',
-            scrub: 0.35,
+            start: 'top 94%',
+            end: 'top 78%',
+            scrub: 0.3,
           },
         }
       )
@@ -378,24 +376,22 @@ export default function OpeningSequence({ reducedMotion = false }) {
         gsap.fromTo(
           poster,
           {
-            y: reducedMotion ? 0 : 46,
-            x: reducedMotion ? 0 : idx % 2 === 0 ? -24 : 24,
-            scale: 0.92,
+            y: reducedMotion ? 0 : 38,
+            x: reducedMotion ? 0 : idx % 2 === 0 ? -20 : 20,
+            scale: 0.94,
             opacity: 0,
-            filter: 'blur(4px)',
           },
           {
             y: 0,
             x: 0,
             scale: 1,
             opacity: 1,
-            filter: 'blur(0px)',
             ease: 'power3.out',
             scrollTrigger: {
               trigger: poster,
-              start: 'top 93%',
-              end: 'top 70%',
-              scrub: 0.35,
+              start: 'top 94%',
+              end: 'top 76%',
+              scrub: 0.3,
             },
           }
         )
@@ -454,22 +450,20 @@ export default function OpeningSequence({ reducedMotion = false }) {
           gsap.fromTo(
             copy,
             {
-              x: reducedMotion ? 0 : isRight ? 48 : -48,
-              y: 28,
+              x: reducedMotion ? 0 : isRight ? 42 : -42,
+              y: 24,
               opacity: 0,
-              filter: 'blur(4px)',
             },
             {
               x: 0,
               y: 0,
               opacity: 1,
-              filter: 'blur(0px)',
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: card,
-                start: 'top 90%',
-                end: 'top 66%',
-                scrub: 0.35,
+                start: 'top 93%',
+                end: 'top 75%',
+                scrub: 0.3,
               },
             }
           )

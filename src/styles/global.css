@@ -1709,87 +1709,7 @@ ul {
   }
 }
 
-@media (max-width: 768px) {
-  /* 手机竖屏轻量排版保底：首屏 4 组正负形节点自动转为清晰双列网格，避免横向挤压重叠 */
-  .pf-construct-lines-svg,
-  .pf-anchor-rect {
-    opacity: 0.38;
-  }
-
-  .pf-construct-field {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: space-around;
-    gap: 18px 12px;
-    padding-block: 12px;
-  }
-
-  .pf-construct-node {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-    transform: none;
-    justify-self: center;
-  }
-
-  .pf-cn-line {
-    font-size: 14px;
-  }
-
-  .pf-en-line {
-    font-size: 11px;
-  }
-
-  /* Hero 右侧星图在窄屏下扩展至全宽居中，防止右侧色带裁切 */
-  .hero-hud-constellation {
-    left: 5vw;
-    top: 15vh;
-    width: 90vw;
-    height: 70vh;
-  }
-
-  .hud-contact-strip.is-offset-right {
-    margin-left: 0;
-  }
-
-  .about-stream-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .about-stream-left-placeholder {
-    display: none;
-  }
-
-  .graphic-metrics-posters {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .gmetric-starburst,
-  .gmetric-tetris,
-  .gmetric-apiece {
-    transform: none;
-    margin-left: 0;
-  }
-
-  .showcase-heading-overlap {
-    margin-bottom: 6px;
-  }
-
-  .showcase-chapter-jumps {
-    margin-bottom: 0;
-  }
-}
-
 @media (max-width: 720px) {
-  .graphic-metrics-posters {
-    grid-template-columns: 1fr;
-  }
-  .gmetric-starburst,
-  .gmetric-apiece,
-  .gmetric-tetris {
-    margin: 0;
-  }
   .about-career-stagger-item,
   .about-career-stagger-item.is-right {
     flex-direction: column;
@@ -1805,10 +1725,6 @@ ul {
   .graphic-award-strip {
     grid-template-columns: 1fr;
     gap: 10px;
-  }
-  .pf-construct-lines-svg,
-  .pf-anchor-rect {
-    display: none;
   }
 }
 
@@ -5660,88 +5576,92 @@ ul {
   .pf-construct-field {
     --ax: 0px;
     --ay: 0px;
-    display: block;
     position: relative;
     flex: 1;
-    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    margin-top: 14px;
+    padding-block: 6px 10px;
   }
 
-  /* 5 枚实心色彩几何锚点在竖幅画布非对称呼应落位 */
+  /* 5 枚实心色彩几何锚点在竖幅画布非对称负空间落位，严格避开四组文字节点 */
   .pf-anchor-rect {
-    opacity: 0.92;
+    opacity: 0.9;
   }
 
   .pf-anc-1 {
     left: auto;
-    right: 6%;
-    top: 7.5%;
-    width: 13px;
-    height: 34px;
+    right: 7%;
+    top: 8%;
+    width: 12px;
+    height: 32px;
   }
 
   .pf-anc-2 {
-    left: 11%;
-    top: 33%;
-    width: 18px;
-    height: 18px;
+    left: 10%;
+    top: 34%;
+    width: 17px;
+    height: 17px;
   }
 
   .pf-anc-3 {
     left: auto;
-    right: 11%;
-    top: 56%;
-    width: 12px;
-    height: 30px;
+    right: 10%;
+    top: 58%;
+    width: 11px;
+    height: 28px;
   }
 
   .pf-anc-4 {
-    left: 12%;
-    top: 81%;
-    width: 18px;
-    height: 18px;
+    left: 11%;
+    top: 83%;
+    width: 17px;
+    height: 17px;
   }
 
   .pf-anc-5 {
-    left: 47%;
+    left: 48%;
     right: auto;
-    top: 44%;
-    width: 16px;
-    height: 16px;
+    top: 45%;
+    width: 15px;
+    height: 15px;
   }
 
-  /* 4 组双语正负形节点沿竖幅左-右-左-右 Z 字节奏错落排布，字号饱满清晰 */
+  /* 4 组双语正负形节点采用纵向弹性流 + 左右错落对齐，从物理布局上 100% 杜绝任何屏幕尺寸下的重合 */
   .pf-construct-node {
-    position: absolute;
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
     transform: none;
+    z-index: 2;
     padding: 4px 8px;
   }
 
   .pf-node-one {
-    left: 2%;
-    right: auto;
-    top: 4.5%;
+    align-self: flex-start;
+    margin-left: 2%;
   }
 
   .pf-node-two {
-    left: auto;
-    right: 2%;
-    top: 27.5%;
+    align-self: flex-end;
+    margin-right: 2%;
   }
 
   .pf-node-three {
-    left: 3%;
-    right: auto;
-    top: 52.5%;
+    align-self: flex-start;
+    margin-left: 5%;
   }
 
   .pf-node-four {
-    left: auto;
-    right: 3%;
-    top: 77%;
+    align-self: flex-end;
+    margin-right: 3%;
   }
 
   .pf-cn-line {
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 700;
     letter-spacing: 0.05em;
     margin-bottom: 3px;
@@ -5867,23 +5787,65 @@ ul {
     max-width: 100%;
   }
 
-  /* 个人简介多色色带与收尾联系页大标题在 375px 手机屏防溢出 */
-  .doosan-ribbon-stack {
-    transform: scale(0.88);
-    transform-origin: left top;
+  /* 个人简介多色色带与收尾联系页大标题采用真实字号适配，防溢出且无缩放虚边 */
+  .doosan-strip {
+    padding: 6px 12px 7px;
+    font-size: clamp(18px, 5vw, 22px);
   }
 
-  .closing-ribbon-headline {
-    transform: scale(0.86);
-    transform-origin: left center;
+  .c-strip {
+    padding: 7px 12px 8px;
+    font-size: clamp(18.5px, 5.2vw, 25px);
+    white-space: nowrap;
   }
 
-  /* Hero 右侧星图在窄屏下扩展至全宽居中，防止右侧色带裁切 */
+  .closing-starburst-mark {
+    width: 64px;
+    height: 64px;
+  }
+
+  /* Hero 星图在手机窄屏下同样切换为纵向弹性错落流，100% 杜绝短屏重叠或右侧色带溢出 */
   .hero-hud-constellation {
-    left: 5vw;
-    top: 15vh;
-    width: 90vw;
-    height: 70vh;
+    left: 4.5vw;
+    top: 12svh;
+    width: 91vw;
+    height: 75svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hud-node {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+  }
+
+  .hud-node-identity {
+    align-self: flex-start;
+  }
+
+  .hud-strip-row {
+    flex-wrap: wrap;
+  }
+
+  .hud-strip-row.is-indented {
+    margin-left: 10px;
+  }
+
+  .hud-tape {
+    padding: 5px 11px 6px;
+    font-size: 13px;
+  }
+
+  .hud-node-stats {
+    align-self: flex-end;
+  }
+
+  .hud-node-contacts {
+    align-self: flex-start;
   }
 
   .hud-contact-strip.is-offset-right {

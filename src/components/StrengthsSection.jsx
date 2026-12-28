@@ -280,20 +280,19 @@ export default function StrengthsSection({ reducedMotion = false }) {
         }
       )
 
-      // 章节顶栏胶囊渐入进画
+      // 章节顶栏胶囊渐入进画（零 blur 滤镜残留，进入视口迅速清晰落位）
       gsap.fromTo(
         '.poster-sheet-topbar',
-        { y: 32, opacity: 0, filter: 'blur(4px)' },
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          filter: 'blur(0px)',
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.poster-sheet-topbar',
-            start: 'top 90%',
-            end: 'top 68%',
-            scrub: 0.35,
+            start: 'top 94%',
+            end: 'top 76%',
+            scrub: 0.3,
           },
         }
       )
@@ -310,24 +309,22 @@ export default function StrengthsSection({ reducedMotion = false }) {
           gsap.fromTo(
             art,
             {
-              scale: targetArtScale * 0.72,
-              rotation: reducedMotion ? 0 : isRight ? 9 : -9,
-              y: 42,
+              scale: targetArtScale * 0.78,
+              rotation: reducedMotion ? 0 : isRight ? 8 : -8,
+              y: 34,
               opacity: 0,
-              filter: 'blur(5px)',
             },
             {
               scale: targetArtScale,
               rotation: 0,
               y: 0,
               opacity: 1,
-              filter: 'blur(0px)',
               ease: 'back.out(1.45)',
               scrollTrigger: {
                 trigger: item,
-                start: 'top 92%',
-                end: 'top 64%',
-                scrub: 0.38,
+                start: 'top 94%',
+                end: 'top 74%',
+                scrub: 0.32,
               },
             }
           )
@@ -337,22 +334,20 @@ export default function StrengthsSection({ reducedMotion = false }) {
           gsap.fromTo(
             caption,
             {
-              x: reducedMotion ? 0 : isRight ? 54 : -54,
-              y: 30,
+              x: reducedMotion ? 0 : isRight ? 44 : -44,
+              y: 24,
               opacity: 0,
-              filter: 'blur(4px)',
             },
             {
               x: 0,
               y: 0,
               opacity: 1,
-              filter: 'blur(0px)',
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: item,
-                start: 'top 90%',
-                end: 'top 64%',
-                scrub: 0.35,
+                start: 'top 93%',
+                end: 'top 74%',
+                scrub: 0.3,
               },
             }
           )

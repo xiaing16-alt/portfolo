@@ -117,8 +117,8 @@ export default function HeroVideoBackdrop({
 
     const render = (now) => {
       if (disposed) return
-      const elapsed = (now - t0) / 1000
-      const dt = Math.min(0.05, (now - prevTime) / 1000)
+      const elapsed = Math.max(0, (now - t0) / 1000)
+      const dt = Math.max(0, Math.min(0.05, (now - prevTime) / 1000))
       prevTime = now
 
       // 已解码图片以 2.2 秒余弦缓入渐显，消除瞬间弹出的加载跳闪
