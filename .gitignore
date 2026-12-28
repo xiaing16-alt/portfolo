@@ -1,0 +1,13 @@
+node_modules
+dist
+.netlify
+.DS_Store
+.pnpm-store
+/*.pdf
+/*.docx
+/个人照片
+/assets
+/作品
+/素材
+/夏炜-个人作品集网站-打包
+/public/assets/v2/hero-bg-preview.mp4

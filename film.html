@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050608" />
+    <title>LIGHT FIELD · 光场 —— 夏炜作品集背景动态短片</title>
+    <style>
+      :root {
+        --bg: #050608;
+        --fg: #f2f4f1;
+        --muted: #697580;
+        --line: rgba(255, 255, 255, 0.12);
+        --accent: #67e7c6;
+        --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+        --sans: 'Helvetica Neue', 'PingFang SC', 'Inter', -apple-system, sans-serif;
+      }
+      html[data-theme='cream'] {
+        --bg: #f4efe6;
+        --fg: #16181a;
+        --muted: #7a7f82;
+        --line: rgba(24, 26, 27, 0.16);
+        --accent: #0f7661;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; }
+      body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+      #film { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+      .hud { position: fixed; inset: 0; pointer-events: none; transition: opacity 0.5s ease; }
+      .hud.is-hidden { opacity: 0; }
+      .crop { position: absolute; width: 18px; height: 18px; border-color: var(--line); border-style: solid; border-width: 0; }
+      .crop.tl { top: 28px; left: 28px; border-top-width: 1px; border-left-width: 1px; }
+      .crop.tr { top: 28px; right: 28px; border-top-width: 1px; border-right-width: 1px; }
+      .crop.bl { bottom: 28px; left: 28px; border-bottom-width: 1px; border-left-width: 1px; }
+      .crop.br { bottom: 28px; right: 28px; border-bottom-width: 1px; border-right-width: 1px; }
+
+      .hud-top { position: absolute; top: 40px; left: 56px; right: 56px; display: flex; justify-content: space-between; align-items: flex-start; }
+      .title { font-size: 12px; font-weight: 300; letter-spacing: 0.32em; text-transform: uppercase; }
+      .title b { font-weight: 500; }
+      .subtitle { margin-top: 8px; font-size: 11px; font-weight: 300; letter-spacing: 0.22em; color: var(--muted); }
+      .rec { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.16em; color: var(--muted); text-align: right; line-height: 1.9; }
+      .rec .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 10px var(--accent); }
+
+      .hud-bottom { position: absolute; left: 56px; right: 56px; bottom: 44px; }
+      .chapter-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+      .chapter { display: flex; align-items: baseline; gap: 16px; }
+      .ch-no { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.14em; }
+      .ch-en { font-size: 13px; font-weight: 300; letter-spacing: 0.34em; transition: opacity 0.6s ease; }
+      .ch-cn { font-size: 12px; font-weight: 300; letter-spacing: 0.3em; color: var(--muted); }
+      .timecode { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+      .timeline { position: relative; height: 1px; background: var(--line); pointer-events: auto; cursor: pointer; }
+      .timeline::before { content: ''; position: absolute; inset: -10px 0; }
+      .timeline-fill { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+      .tick { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--line); }
+      .tick-label { position: absolute; top: 12px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em; color: var(--muted); transform: translateX(-0%); white-space: nowrap; }
+
+      .controls { position: fixed; right: 56px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+      .controls button {
+        font: 10.5px/1 var(--mono); letter-spacing: 0.12em; color: var(--fg); background: transparent;
+        border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer; text-align: left;
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: border-color 0.2s ease, color 0.2s ease;
+      }
+      .controls button:hover { border-color: var(--accent); color: var(--accent); }
+      .controls button kbd { font: inherit; color: var(--muted); margin-right: 8px; }
+      .controls button.is-recording { border-color: #ff6b5a; color: #ff6b5a; }
+      .toast { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); font: 11px var(--mono); letter-spacing: 0.12em; color: var(--accent); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+      .toast.show { opacity: 1; }
+      #export-canvas { position: fixed; left: -100000px; top: 0; width: 1920px; height: 1080px; }
+      .fallback { position: fixed; inset: 0; display: none; place-items: center; font: 12px var(--mono); color: var(--muted); letter-spacing: 0.14em; }
+    </style>
+  </head>
+  <body>
+    <canvas id="film" aria-label="LIGHT FIELD 光场动态图形短片"></canvas>
+    <div class="fallback" id="fallback">当前浏览器不支持 WebGL2</div>
+
+    <div class="hud" id="hud">
+      <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+      <div class="hud-top">
+        <div>
+          <div class="title"><b>LIGHT FIELD</b> · 光场</div>
+          <div class="subtitle">XIA WEI · PORTFOLIO MOTION REEL · 2026</div>
+        </div>
+        <div class="rec">
+          <div><span class="dot"></span>REAL-TIME · WEBGL2</div>
+          <div id="meta">GRADIENT</div>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <div class="chapter-row">
+          <div class="chapter">
+            <span class="ch-no" id="ch-no">01</span>
+            <span class="ch-en" id="ch-en">NIGHT</span>
+            <span class="ch-cn" id="ch-cn">夜幕</span>
+          </div>
+          <div class="timecode" id="timecode">00:00:00 / 00:40:00</div>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="timeline-fill" id="timeline-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls" id="controls">
+      <button id="btn-play"><kbd>SPACE</kbd>PAUSE</button>
+      <button id="btn-theme"><kbd>T</kbd>THEME · DARK</button>
+      <button id="btn-hud"><kbd>H</kbd>HUD</button>
+      <button id="btn-rec"><kbd>R</kbd>EXPORT 1080P</button>
+    </div>
+    <div class="toast" id="toast"></div>
+    <canvas id="export-canvas"></canvas>
+
+    <script type="module">
+      import { createLightFieldFilm, FILM_DURATION, FILM_CHAPTERS } from './src/motion/lightFieldFilm.js'
+
+      const params = new URLSearchParams(location.search)
+      const $ = (id) => document.getElementById(id)
+      let theme = params.get('theme') === 'cream' ? 'cream' : 'dark'
+      document.documentElement.dataset.theme = theme
+
+      const FPS = 24
+      const tc = (t) => {
+        const s = Math.floor(t)
+        const f = Math.floor((t - s) * FPS)
+        return `00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`
+      }
+
+      let lastChapter = -1
+      const onFrame = ({ time, chapter }) => {
+        $('timecode').textContent = `${tc(time)} / 00:${FILM_DURATION}:00`
+        $('timeline-fill').style.width = `${(time / FILM_DURATION) * 100}%`
+        if (chapter !== lastChapter) {
+          lastChapter = chapter
+          const c = FILM_CHAPTERS[chapter]
+          $('ch-no').textContent = c.no
+          $('ch-en').textContent = c.en
+          $('ch-cn').textContent = c.cn
+        }
+      }
+
+      const startTime = parseFloat(params.get('t') || '0') || 0
+      const paused = params.get('paused') === '1'
+      const film = createLightFieldFilm($('film'), {
+        theme,
+        startTime,
+        intro: !params.has('t'),
+        autoplay: !paused,
+        onFrame,
+      })
+
+      if (!film) {
+        $('fallback').style.display = 'grid'
+      } else {
+        $('meta').textContent = `GRADIENT · ${FILM_DURATION}S LOOP`
+        if (paused) film.renderAt(startTime)
+        window.__film = film
+      }
+
+      // 时间轴刻度
+      FILM_CHAPTERS.forEach((c, i) => {
+        const left = `${(i / FILM_CHAPTERS.length) * 100}%`
+        const tick = document.createElement('i')
+        tick.className = 'tick'
+        tick.style.left = left
+        const label = document.createElement('span')
+        label.className = 'tick-label'
+        label.style.left = left
+        label.textContent = `${c.no} ${c.en}`
+        $('timeline').append(tick, label)
+      })
+
+      if (params.get('hud') === '0') {
+        $('hud').classList.add('is-hidden')
+        $('controls').style.display = 'none'
+      }
+
+      const toast = (msg, ms = 2600) => {
+        const el = $('toast')
+        el.textContent = msg
+        el.classList.add('show')
+        clearTimeout(toast._t)
+        if (ms) toast._t = setTimeout(() => el.classList.remove('show'), ms)
+      }
+
+      const togglePlay = () => {
+        if (!film) return
+        if (film.playing) film.pause()
+        else film.play()
+        $('btn-play').innerHTML = `<kbd>SPACE</kbd>${film.playing ? 'PAUSE' : 'PLAY'}`
+      }
+      const toggleTheme = () => {
+        theme = theme === 'dark' ? 'cream' : 'dark'
+        document.documentElement.dataset.theme = theme
+        film?.setTheme(theme)
+        $('btn-theme').innerHTML = `<kbd>T</kbd>THEME · ${theme.toUpperCase()}`
+      }
+      const toggleHud = () => $('hud').classList.toggle('is-hidden')
+
+      $('btn-play').onclick = togglePlay
+      $('btn-theme').onclick = toggleTheme
+      $('btn-hud').onclick = toggleHud
+      $('btn-rec').onclick = () => exportVideo()
+      $('btn-theme').innerHTML = `<kbd>T</kbd>THEME · ${theme.toUpperCase()}`
+
+      $('timeline').addEventListener('pointerdown', (e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        film?.seek(((e.clientX - r.left) / r.width) * FILM_DURATION)
+      })
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); togglePlay() }
+        if (e.key === 't' || e.key === 'T') toggleTheme()
+        if (e.key === 'h' || e.key === 'H') toggleHud()
+        if (e.key === 'r' || e.key === 'R') exportVideo()
+      })
+      window.addEventListener('pointermove', (e) => {
+        film?.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)
+      })
+
+      /* 导出：在 1920×1080 离屏画布上从 0 秒开始实时渲染完整 32 秒循环，并以 MediaRecorder 编码下载 */
+      let recording = false
+      async function exportVideo() {
+        if (recording || !film || typeof MediaRecorder === 'undefined') return
+        const types = [
+          'video/mp4;codecs=avc1.640033',
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm',
+        ]
+        const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t))
+        if (!mimeType) return toast('当前浏览器不支持视频导出')
+
+        recording = true
+        $('btn-rec').classList.add('is-recording')
+        film.pause()
+        const exportCanvas = $('export-canvas')
+        const exporter = createLightFieldFilm(exportCanvas, {
+          theme,
+          autoplay: false,
+          intro: false,
+          dprCap: 1,
+        })
+        const stream = exportCanvas.captureStream(60)
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 18_000_000 })
+        const chunks = []
+        recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+        const done = new Promise((resolve) => (recorder.onstop = resolve))
+
+        exporter.renderAt(0)
+        recorder.start(250)
+        const t0 = performance.now()
+        await new Promise((resolve) => {
+          const loop = (now) => {
+            const t = (now - t0) / 1000
+            if (t >= FILM_DURATION) return resolve()
+            exporter.renderAt(t)
+            toast(`EXPORTING ${theme.toUpperCase()} · ${Math.floor((t / FILM_DURATION) * 100)}%`, 0)
+            requestAnimationFrame(loop)
+          }
+          requestAnimationFrame(loop)
+        })
+        exporter.renderAt(FILM_DURATION - 0.0001)
+        recorder.stop()
+        await done
+        exporter.destroy()
+
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm'
+        const blob = new Blob(chunks, { type: mimeType.split(';')[0] })
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(blob)
+        a.download = `lightfield-${theme}-1080p.${ext}`
+        a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+        toast(`已导出 ${a.download}`)
+        recording = false
+        $('btn-rec').classList.remove('is-recording')
+        film.play()
+      }
+    </script>
+  </body>
+</html>
